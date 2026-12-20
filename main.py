@@ -1,22 +1,21 @@
 import os
 from pathlib import Path
 
-NEGOTIATION_LINE = (
-    "I'll eat two carrots if you seal my crayon record, plus sticker royalties."
-)
+NEGOTIATION = "I'll put on actual pants if you blame Dad for the hallway glitter."
 
 
-def write_output(line: str) -> None:
-    """Write the entry line to entry.txt in the configured output directory."""
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    target_dir = Path(output_dir)
-    target_dir.mkdir(parents=True, exist_ok=True)
-    (target_dir / "entry.txt").write_text(f"{line}\n", encoding="utf-8")
+def resolve_output_dir() -> Path:
+    """Return MAKEFUN_OUTPUT_DIR when non-empty, otherwise /output."""
+    raw = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
+    return Path(raw or "/output")
 
 
 def main() -> None:
-    print(NEGOTIATION_LINE)
-    write_output(NEGOTIATION_LINE)
+    output_dir = resolve_output_dir()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    entry_path = output_dir / "entry.txt"
+    entry_path.write_text(f"{NEGOTIATION}\n", encoding="utf-8")
+    print(NEGOTIATION)
 
 
 if __name__ == "__main__":
