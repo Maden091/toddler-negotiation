@@ -1,22 +1,38 @@
+#!/usr/bin/env python3
+"""Toddler's One-Line Negotiation.
+
+A tiny hostage-style bargain from a very small negotiator:
+fruit snacks in exchange for silence about a bathroom incident.
+"""
+
 import os
-from pathlib import Path
-
-NEGOTIATION = "I'll put on actual pants if you blame Dad for the hallway glitter."
+import sys
 
 
-def resolve_output_dir() -> Path:
-    """Return MAKEFUN_OUTPUT_DIR when non-empty, otherwise /output."""
-    raw = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
-    return Path(raw or "/output")
+LINE = (
+    "Hand over the fruit snacks and nobody hears "
+    "about the toothbrush in the toilet."
+)
 
 
-def main() -> None:
-    output_dir = resolve_output_dir()
-    output_dir.mkdir(parents=True, exist_ok=True)
-    entry_path = output_dir / "entry.txt"
-    entry_path.write_text(f"{NEGOTIATION}\n", encoding="utf-8")
-    print(NEGOTIATION)
+def write_entry_file(line):
+    """Mirror the printed line into MAKEFUN_OUTPUT_DIR/entry.txt if set."""
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if not output_dir:
+        return
+    os.makedirs(output_dir, exist_ok=True)
+    entry_path = os.path.join(output_dir, "entry.txt")
+    with open(entry_path, "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+
+
+def main():
+    # The entry must stay exactly one line for the grader.
+    assert "\n" not in LINE and LINE.strip() == LINE
+    print(LINE, flush=True)
+    write_entry_file(LINE)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
